@@ -4,14 +4,18 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var mongoose = require('mongoose');
-mongoose.connect('mongodb://localhost/berries');
 var session = require('express-session');
+var MongoStoreModule = require('connect-mongo');
+var MongoStore = MongoStoreModule.default || MongoStoreModule;
+
+var app = express();
+
+mongoose.connect('mongodb://localhost/berries');
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var indexBerries = require('./routes/berry');
 
-var app = express();
 
 // view engine setup
 app.engine('ejs', require('ejs-locals'));
@@ -29,7 +33,8 @@ app.use(session({
   cookie: { maxAge: 60 * 1000 },
   proxy: true,
   resave: true,
-  saveUninitialized: true
+  saveUninitialized: true,
+  store: MongoStore.create({ mongoUrl: 'mongodb://localhost/berries' })
 }));
 
 app.use('/', indexRouter);
